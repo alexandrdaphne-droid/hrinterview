@@ -1,0 +1,478 @@
+# This is a basic workflow to help you get started with Actions
+
+name: CI
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]import { useState, useEffect } from "react";
+
+const frameworks = [
+  { id: "diagnostic", name: "People Diagnostic", short: "7-S", icon: "🔍", color: "#2e7d32", bg: "#e8f5e9" },
+  { id: "lifecycle", name: "Employee Lifecycle", short: "Lifecycle", icon: "🔄", color: "#1565c0", bg: "#e3f2fd" },
+  { id: "engagement", name: "Engagement Triangle", short: "Engagement △", icon: "△", color: "#c62828", bg: "#fce4ec" },
+  { id: "roi", name: "HR ROI & Impact", short: "ROI Model", icon: "📊", color: "#e65100", bg: "#fff3e0" },
+  { id: "change", name: "Change Management", short: "Change Mgmt", icon: "⚡", color: "#6a1b9a", bg: "#f3e5f5" },
+];
+
+const cases = [
+  {
+    id: 1,
+    scenario: "A regional bank has been rolling out a new core banking system for 8 months. Adoption is at 34% — far below the 80% target. IT says the system works fine. Managers say employees "just don't want to change." Leadership is frustrated.",
+    primary: "change",
+    secondary: "engagement",
+    hint: "When the word 'adoption' appears alongside resistance and rollout — that's your cue.",
+    explanation: {
+      primary: "This is a textbook Change Management case. The system works — the people side is broken. You'd assess urgency (is there a burning platform?), coalition (who are the champions vs resistors?), communications, and — most critically — the embed phase: what reinforces adoption after go-live?",
+      secondary: "The Engagement Triangle (specifically Autonomy) helps diagnose why people resist. Were employees consulted? Do they feel the change was done *to* them rather than *with* them? Use this to enrich your root cause, not as the primary structure.",
+      avoid: "Don't open with the Lifecycle or 7-S here — the problem is scoped to a specific initiative, not an org-wide audit."
+    }
+  },
+  {
+    id: 2,
+    scenario: "A fast-growing fintech wants to build a business case for a RM 2M leadership development programme. The CHRO needs to present to the CFO next week and justify the spend. 'Show me the numbers,' the CFO said.",
+    primary: "roi",
+    secondary: null,
+    hint: "When someone says 'justify the spend' or 'show me the numbers' — one framework is tailor-made for this.",
+    explanation: {
+      primary: "Pure HR ROI & Impact case. You need to: (1) quantify the cost of the current problem (e.g. high-potential attrition, promotion gaps, cost of external hiring), (2) estimate the intervention cost, (3) model the expected benefit (retention improvement, internal fill rate, productivity), and (4) calculate ROI and payback period. Even rough numbers built on sound logic beat vague claims.",
+      secondary: null,
+      avoid: "Don't structure this as a diagnostic or lifecycle case. The problem is already defined — your job is financial modeling and business case construction."
+    }
+  },
+  {
+    id: 3,
+    scenario: "A manufacturing conglomerate merged with a competitor 14 months ago. Since then, voluntary turnover has jumped from 12% to 31% in the acquired entity. Exit interviews cite 'feeling lost,' 'different values,' and 'no one listens to us.'",
+    primary: "engagement",
+    secondary: "change",
+    hint: "The exit interview quotes are your biggest clue — what do 'feeling lost' and 'different values' map to?",
+    explanation: {
+      primary: "The Engagement Triangle is your primary lens. 'Feeling lost' = broken Meaning (no connection to purpose in new org). 'Different values' = Mastery and Meaning disrupted. 'No one listens' = Autonomy crushed. Diagnose which dimension is most broken, then build targeted interventions.",
+      secondary: "Change Management gives you the structural narrative: the merger likely had a weak coalition, poor segmented communications, and no embed phase for the acquired culture. Use this for your recommendations.",
+      avoid: "Don't default to compensation solutions here — the exit quotes explicitly point to culture and voice, not pay. A common mistake."
+    }
+  },
+  {
+    id: 4,
+    scenario: "A logistics company's People Analytics team flagged that new graduates hired in the last 2 years have a 58% 12-month attrition rate. The company invests heavily in campus recruitment. HR doesn't know where in the journey things go wrong.",
+    primary: "lifecycle",
+    secondary: null,
+    hint: "They know *who* is leaving and *when* — but not *where* in the journey. One framework maps exactly that.",
+    explanation: {
+      primary: "Employee Lifecycle is the perfect diagnostic tool here. The 12-month window points to Onboard or early Develop stages. You'd audit: Is the onboarding structured (30-60-90 plan)? Are early career employees getting real work or busywork? Is there a feedback loop? Is there a career path visible within 12 months? You narrow the 'leak' to a specific stage.",
+      secondary: null,
+      avoid: "Don't start with the 7-S here — you don't need a full org audit. The problem is scoped to a specific talent cohort at a specific tenure window. Match your framework to the specificity of the problem."
+    }
+  },
+  {
+    id: 5,
+    scenario: "A government-linked investment company is struggling to execute its new 5-year digital transformation strategy. The CEO says 'We have the plan, we have the budget — but execution keeps stalling.' Initial interviews reveal siloed teams, unclear accountabilities, and a leadership team that privately disagrees on priorities.",
+    primary: "diagnostic",
+    secondary: "change",
+    hint: "The problem is broad, multi-layered, and not yet diagnosed. No single stage or dimension is obviously broken yet.",
+    explanation: {
+      primary: "This is the People Diagnostic (7-S) case. Strategy exists but isn't being executed — that means the *other* S's are misaligned. Structure (silos, unclear accountability) and Style (leadership disagreement) are flagged already. You'd audit all 7 dimensions systematically before prescribing solutions.",
+      secondary: "Once you identify root causes, Change Management gives you the implementation path — particularly building a leadership coalition and addressing the private disagreement before a public change program is launched.",
+      avoid: "Don't jump to solutions. The CEO said execution is stalling — but you don't yet know if it's a structure problem, a culture problem, a skills gap, or all three. Rushing to recommend an L&D programme or restructure without the full diagnostic would be a serious interview mistake."
+    }
+  },
+  {
+    id: 6,
+    scenario: "A consulting firm's employee engagement survey shows a 22-point drop in 'I see a clear career path here' among senior associates (3–5 years tenure). This group has the highest billability scores in the firm but promotion rates to Manager have actually increased this year.",
+    primary: "engagement",
+    secondary: "lifecycle",
+    hint: "The data is contradictory — performance is up, promotions are up, but engagement on career is down. What drives career engagement beyond promotions?",
+    explanation: {
+      primary: "Engagement Triangle — specifically the Mastery dimension. More promotions doesn't mean more perceived growth. Senior associates may feel stretched thin (billability) but not developed. The question is whether they feel they're building meaningful skills or just grinding hours. Autonomy may also be a factor — do they have voice in the work they're staffed on?",
+      secondary: "Employee Lifecycle (Develop stage) helps you operationalize the fix: career pathing conversations, stretch assignments, mentoring, visible skill-building — not just promotion timelines.",
+      avoid: "Don't assume this is a compensation case. The survey is explicit — it's about career path clarity, not pay. Surface-level reading leads to surface-level answers."
+    }
+  },
+  {
+    id: 7,
+    scenario: "An e-commerce scale-up is growing 3x year-on-year but its HR team is still operating the same way as when the company had 80 employees. Now at 600 people, there are no formal performance reviews, no structured onboarding, no HR business partners, and managers are overwhelmed. The CEO says 'People ops is our biggest risk right now.'",
+    primary: "diagnostic",
+    secondary: "lifecycle",
+    hint: "The company doesn't have one broken piece — it has no people infrastructure at all. Where do you even start?",
+    explanation: {
+      primary: "People Diagnostic (7-S) is the right opening framework because the problem is systemic across every dimension — Systems (no processes), Structure (no HRBPs), Style (overwhelmed managers), Skills (capability gaps). You need a full audit before any intervention.",
+      secondary: "Employee Lifecycle helps you sequence priorities: at 600 people scaling fast, Onboarding and Develop are likely the highest-bleeding stages. Use Lifecycle to prioritize which HR infrastructure to build first.",
+      avoid: "Don't try to solve this with a single initiative. A candidate who says 'just implement performance reviews' has missed that this is an org-wide infrastructure problem, not a point solution."
+    }
+  },
+];
+
+const TOTAL = cases.length;
+
+export default function HRCaseQuiz() {
+  const [order, setOrder] = useState(() => [...Array(TOTAL).keys()].sort(() => Math.random() - 0.5));
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [showResult, setShowResult] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [answers, setAnswers] = useState([]);
+  const [animIn, setAnimIn] = useState(true);
+
+  const currentCase = cases[order[currentIdx]];
+
+  const handleSelect = (fwId) => {
+    if (showResult) return;
+    setSelected(fwId);
+  };
+
+  const handleSubmit = () => {
+    if (!selected) return;
+    const correct = selected === currentCase.primary;
+    if (correct) setScore(s => s + 1);
+    setAnswers(a => [...a, { caseId: currentCase.id, selected, correct, primary: currentCase.primary }]);
+    setShowResult(true);
+  };
+
+  const handleNext = () => {
+    setAnimIn(false);
+    setTimeout(() => {
+      if (currentIdx + 1 >= TOTAL) {
+        setFinished(true);
+      } else {
+        setCurrentIdx(i => i + 1);
+        setSelected(null);
+        setShowResult(false);
+        setShowHint(false);
+        setAnimIn(true);
+      }
+    }, 200);
+  };
+
+  const handleRestart = () => {
+    setOrder([...Array(TOTAL).keys()].sort(() => Math.random() - 0.5));
+    setCurrentIdx(0);
+    setSelected(null);
+    setShowResult(false);
+    setShowHint(false);
+    setScore(0);
+    setFinished(false);
+    setAnswers([]);
+    setAnimIn(true);
+  };
+
+  const getFramework = (id) => frameworks.find(f => f.id === id);
+
+  if (finished) {
+    const pct = Math.round((score / TOTAL) * 100);
+    return (
+      <div style={{
+        minHeight: "100vh", background: "#0d0d1a",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: 24, fontFamily: "Georgia, serif"
+      }}>
+        <div style={{ maxWidth: 600, width: "100%", textAlign: "center" }}>
+          <div style={{ fontSize: 64, marginBottom: 16 }}>
+            {pct >= 80 ? "🏆" : pct >= 60 ? "💪" : "📚"}
+          </div>
+          <h2 style={{ color: "#fff", fontSize: 32, marginBottom: 8 }}>
+            {score} / {TOTAL} correct
+          </h2>
+          <div style={{
+            fontSize: 18, color: "#ffd060", marginBottom: 32, fontStyle: "italic"
+          }}>
+            {pct >= 80 ? "Strong framework instincts — you're ready." : pct >= 60 ? "Good foundation. Review the cases you missed." : "Keep drilling — pattern recognition builds with repetition."}
+          </div>
+
+          <div style={{ textAlign: "left", marginBottom: 32 }}>
+            {answers.map((a, i) => {
+              const c = cases.find(x => x.id === a.caseId);
+              const chosen = getFramework(a.selected);
+              const correct = getFramework(a.primary);
+              return (
+                <div key={i} style={{
+                  background: a.correct ? "rgba(46,125,50,0.15)" : "rgba(198,40,40,0.15)",
+                  border: `1px solid ${a.correct ? "rgba(46,125,50,0.3)" : "rgba(198,40,40,0.3)"}`,
+                  borderRadius: 8, padding: "14px 18px", marginBottom: 10
+                }}>
+                  <div style={{ color: "#ccc", fontSize: 12, marginBottom: 6, fontFamily: "monospace" }}>
+                    CASE {i + 1} · {a.correct ? "✓ CORRECT" : "✗ INCORRECT"}
+                  </div>
+                  <div style={{ color: "#fff", fontSize: 13, lineHeight: 1.5 }}>
+                    {!a.correct && (
+                      <span>You chose <strong style={{ color: chosen.color }}>{chosen.icon} {chosen.name}</strong> — Primary was <strong style={{ color: correct.color }}>{correct.icon} {correct.name}</strong></span>
+                    )}
+                    {a.correct && (
+                      <span>Correctly identified <strong style={{ color: correct.color }}>{correct.icon} {correct.name}</strong></span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <button onClick={handleRestart} style={{
+            background: "#ffd060", color: "#0d0d1a",
+            border: "none", borderRadius: 8, padding: "14px 36px",
+            fontSize: 15, fontWeight: 700, cursor: "pointer",
+            letterSpacing: "0.05em", fontFamily: "Georgia, serif"
+          }}>
+            Shuffle & Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "#0d0d1a",
+      fontFamily: "Georgia, serif",
+      padding: "0 0 48px"
+    }}>
+      {/* Header bar */}
+      <div style={{
+        background: "rgba(255,255,255,0.04)",
+        borderBottom: "1px solid rgba(255,255,255,0.08)",
+        padding: "14px 28px",
+        display: "flex", justifyContent: "space-between", alignItems: "center"
+      }}>
+        <div style={{ color: "#ffd060", fontSize: 12, fontFamily: "monospace", letterSpacing: "0.12em" }}>
+          HR CASE · FRAMEWORK QUIZ
+        </div>
+        <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+          <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, fontFamily: "monospace" }}>
+            {currentIdx + 1} / {TOTAL}
+          </div>
+          <div style={{ color: "#ffd060", fontSize: 13, fontWeight: 700, fontFamily: "monospace" }}>
+            Score: {score}
+          </div>
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      <div style={{ height: 3, background: "rgba(255,255,255,0.08)" }}>
+        <div style={{
+          height: "100%",
+          width: `${((currentIdx) / TOTAL) * 100}%`,
+          background: "linear-gradient(90deg, #ffd060, #ff9800)",
+          transition: "width 0.4s ease"
+        }} />
+      </div>
+
+      <div style={{
+        maxWidth: 700, margin: "0 auto", padding: "36px 24px",
+        opacity: animIn ? 1 : 0, transition: "opacity 0.2s"
+      }}>
+
+        {/* Case label */}
+        <div style={{
+          display: "inline-block",
+          background: "rgba(255,208,96,0.12)",
+          border: "1px solid rgba(255,208,96,0.25)",
+          borderRadius: 4, padding: "4px 12px",
+          fontSize: 11, fontFamily: "monospace",
+          color: "#ffd060", letterSpacing: "0.12em",
+          marginBottom: 20
+        }}>
+          CASE SCENARIO {currentIdx + 1}
+        </div>
+
+        {/* Scenario card */}
+        <div style={{
+          background: "rgba(255,255,255,0.05)",
+          border: "1px solid rgba(255,255,255,0.1)",
+          borderRadius: 12, padding: "28px 32px",
+          marginBottom: 24,
+          borderLeft: "4px solid rgba(255,208,96,0.4)"
+        }}>
+          <p style={{
+            color: "rgba(255,255,255,0.9)", fontSize: 15.5,
+            lineHeight: 1.85, margin: 0,
+            fontStyle: "italic"
+          }}>
+            "{currentCase.scenario}"
+          </p>
+        </div>
+
+        {/* Hint */}
+        {!showResult && (
+          <div style={{ marginBottom: 24 }}>
+            {!showHint ? (
+              <button onClick={() => setShowHint(true)} style={{
+                background: "none", border: "1px solid rgba(255,255,255,0.15)",
+                borderRadius: 6, padding: "8px 16px",
+                color: "rgba(255,255,255,0.4)", fontSize: 12,
+                cursor: "pointer", fontFamily: "Georgia, serif",
+                letterSpacing: "0.05em"
+              }}>
+                💡 Show hint
+              </button>
+            ) : (
+              <div style={{
+                background: "rgba(255,208,96,0.08)",
+                border: "1px solid rgba(255,208,96,0.2)",
+                borderRadius: 8, padding: "12px 18px",
+                color: "rgba(255,208,96,0.85)", fontSize: 13,
+                fontStyle: "italic", lineHeight: 1.6
+              }}>
+                {currentCase.hint}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Framework choices */}
+        <div style={{ marginBottom: 24 }}>
+          <div style={{ color: "rgba(255,255,255,0.4)", fontSize: 12, fontFamily: "monospace", letterSpacing: "0.1em", marginBottom: 14 }}>
+            SELECT PRIMARY FRAMEWORK →
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {frameworks.map(fw => {
+              const isSelected = selected === fw.id;
+              const isCorrect = showResult && fw.id === currentCase.primary;
+              const isWrong = showResult && isSelected && fw.id !== currentCase.primary;
+
+              let borderColor = "rgba(255,255,255,0.1)";
+              let bg = "rgba(255,255,255,0.04)";
+              let textColor = "rgba(255,255,255,0.7)";
+
+              if (isCorrect) { borderColor = "#4caf50"; bg = "rgba(76,175,80,0.12)"; textColor = "#81c784"; }
+              else if (isWrong) { borderColor = "#ef5350"; bg = "rgba(239,83,80,0.12)"; textColor = "#ef9a9a"; }
+              else if (isSelected) { borderColor = "#ffd060"; bg = "rgba(255,208,96,0.1)"; textColor = "#fff"; }
+
+              return (
+                <button key={fw.id} onClick={() => handleSelect(fw.id)} style={{
+                  background: bg,
+                  border: `2px solid ${borderColor}`,
+                  borderRadius: 10, padding: "14px 18px",
+                  cursor: showResult ? "default" : "pointer",
+                  textAlign: "left", transition: "all 0.15s",
+                  display: "flex", alignItems: "center", gap: 10
+                }}>
+                  <span style={{ fontSize: 20 }}>{fw.icon}</span>
+                  <div>
+                    <div style={{ color: textColor, fontWeight: 700, fontSize: 13 }}>{fw.name}</div>
+                    <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 11, fontFamily: "monospace" }}>{fw.short}</div>
+                  </div>
+                  {isCorrect && <span style={{ marginLeft: "auto", color: "#4caf50", fontSize: 18 }}>✓</span>}
+                  {isWrong && <span style={{ marginLeft: "auto", color: "#ef5350", fontSize: 18 }}>✗</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Submit */}
+        {!showResult && (
+          <button onClick={handleSubmit} disabled={!selected} style={{
+            width: "100%", padding: "16px",
+            background: selected ? "#ffd060" : "rgba(255,255,255,0.08)",
+            color: selected ? "#0d0d1a" : "rgba(255,255,255,0.2)",
+            border: "none", borderRadius: 10,
+            fontSize: 14, fontWeight: 700, cursor: selected ? "pointer" : "default",
+            fontFamily: "Georgia, serif", letterSpacing: "0.05em",
+            transition: "all 0.2s"
+          }}>
+            Submit Answer
+          </button>
+        )}
+
+        {/* Result explanation */}
+        {showResult && (
+          <div style={{ marginTop: 4 }}>
+            {/* Verdict */}
+            <div style={{
+              textAlign: "center", padding: "16px",
+              background: selected === currentCase.primary ? "rgba(76,175,80,0.12)" : "rgba(239,83,80,0.12)",
+              border: `1px solid ${selected === currentCase.primary ? "rgba(76,175,80,0.3)" : "rgba(239,83,80,0.3)"}`,
+              borderRadius: 10, marginBottom: 16
+            }}>
+              <div style={{ fontSize: 28, marginBottom: 6 }}>
+                {selected === currentCase.primary ? "✅" : "❌"}
+              </div>
+              <div style={{ color: "#fff", fontSize: 14, fontWeight: 700 }}>
+                {selected === currentCase.primary
+                  ? "Correct! " + getFramework(currentCase.primary).icon + " " + getFramework(currentCase.primary).name
+                  : `Primary framework: ${getFramework(currentCase.primary).icon} ${getFramework(currentCase.primary).name}`
+                }
+              </div>
+            </div>
+
+            {/* Explanation accordion */}
+            <div style={{
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderRadius: 10, overflow: "hidden"
+            }}>
+              <div style={{ padding: "18px 22px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                <div style={{ color: "#ffd060", fontSize: 11, fontFamily: "monospace", letterSpacing: "0.1em", marginBottom: 10 }}>
+                  PRIMARY · {getFramework(currentCase.primary).name.toUpperCase()}
+                </div>
+                <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 13.5, lineHeight: 1.75, margin: 0 }}>
+                  {currentCase.explanation.primary}
+                </p>
+              </div>
+
+              {currentCase.secondary && (
+                <div style={{ padding: "18px 22px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                  <div style={{ color: "#80cbc4", fontSize: 11, fontFamily: "monospace", letterSpacing: "0.1em", marginBottom: 10 }}>
+                    SECONDARY · {getFramework(currentCase.secondary).name.toUpperCase()}
+                  </div>
+                  <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 13.5, lineHeight: 1.75, margin: 0 }}>
+                    {currentCase.explanation.secondary}
+                  </p>
+                </div>
+              )}
+
+              <div style={{ padding: "16px 22px" }}>
+                <div style={{ color: "#ef9a9a", fontSize: 11, fontFamily: "monospace", letterSpacing: "0.1em", marginBottom: 8 }}>
+                  ⚠ COMMON MISTAKE
+                </div>
+                <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 13, lineHeight: 1.7, margin: 0, fontStyle: "italic" }}>
+                  {currentCase.explanation.avoid}
+                </p>
+              </div>
+            </div>
+
+            <button onClick={handleNext} style={{
+              width: "100%", marginTop: 16, padding: "16px",
+              background: "linear-gradient(135deg, #ffd060, #ff9800)",
+              color: "#0d0d1a", border: "none", borderRadius: 10,
+              fontSize: 14, fontWeight: 700, cursor: "pointer",
+              fontFamily: "Georgia, serif", letterSpacing: "0.05em"
+            }}>
+              {currentIdx + 1 >= TOTAL ? "See Results →" : "Next Case →"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+  pull_request:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Runs a single command using the runners shell
+      - name: Run a one-line script
+        run: echo Hello, world!
+
+      # Runs a set of commands using the runners shell
+      - name: Run a multi-line script
+        run: |
+          echo Add other actions to build,
+          echo test, and deploy your project.
